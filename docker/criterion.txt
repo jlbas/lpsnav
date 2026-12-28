@@ -1,0 +1,31 @@
+Mon Dec 28 05:35:32 AM CET 2026
+CRITERION, written before the first scored run (only one iteration was run before, for timing; no metric of it was read).
+Targets: section 4.4 of the first author's thesis (hdl.handle.net/10012/18929), NOT the closed ICRA paper.
+
+Settings (primary run): tracked config.toml, commit 83a7fd1, with only these changes
+ - iters 100; basic scenarios swap, t_junction, pass, split, obtuse, overtake; random with 3, 5, 7, 9 agents; animation off.
+ - uniform_bnd 0.5 (tracked value 0). Evidence: config.toml had 0.5 with 100 iterations until commit e0461af (2022-12-20), and
+   the initial MPD of the seeded scenarios (docker/calibrate_bnd.py, no policy run) equals Fig. 4.6 at time 0 only for 0.5:
+   swap 0.26, t-junction 0.30, obtuse 0.26, overtake 0.26, pass 1.16 m.
+ - human_model orca ("attentive agent"), homogeneous false (tracked values).
+ - LPSNav parameters as in the tracked config. The thesis text says a_P = 0.5 and t_s = 2 s; the file has predictability_tol 0.05
+   and receding_horiz 5. The thesis values are an ADDITION (LPSNav only), reported apart, never replacing the primary run.
+ - only_valid rule of the authors: a configuration where any policy failed is dropped for all policies (not for the failure rate).
+ - U test two-sided, 5 % level (the thesis does not say one- or two-sided).
+
+A. LPSNav has 0 failures and 0 collisions in the 400 random scenarios (own check on the trajectories).
+B. Table 4.1: at least 20 of the 24 means within 0.05 m.
+C. Fig. 4.7 (bars read by eye): at least 54 of 72 (extra distance within 0.05 m, minimum TTC within 0.5 s, minimum distance within
+   0.07 m) and at least 20 of 24 failure rates within 2 points.
+D. Significance decisions (p < 0.05 or not): at least 24 of 30 equal in each of Tables 4.2 and 4.3.
+E. Orderings: ORCA has the smallest minimum distance in swap and for each n; LPSNav is among the two highest minimum TTC for each n.
+   Reported, not used for the label (some gaps are smaller than the error bars).
+Label: success = A, B, C and D. partial = B or C holds but not all of A-D. failed = neither B nor C.
+
+Mon Dec 28 06:10:15 AM CET 2026
+NOTES ADDED AFTER THE FIRST RESULTS (basic scenarios and n = 3, 5, 7 seen; rules above unchanged)
+1. n = 9 stopped with AttemptsExceededError: the tracked max_init_attempts (10000) is too small for some of the 100 seeds.
+   Raised to 1000000. It does not change configurations that were already feasible, because the generator is seeded.
+2. The addition with the thesis' a_P = 0.5 and t_s = 2 s is run with all six policies in the basic scenarios (not only LPSNav),
+   because eval.py also uses receding_horiz in the legibility score of every policy. Random scenarios: LPSNav only.
+3. eval.py counts one simulation step after the arrival in the extra distance. Counts are given with both versions.
